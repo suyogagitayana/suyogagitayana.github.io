@@ -1,0 +1,11 @@
+# Opt out of selected AI and dataset crawlers.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+Disallow: /
+
+# Public portfolio, including Googlebot and Bingbot.
+User-agent: *
+Allow: /
