@@ -93,27 +93,35 @@ let audio,
   playing = false,
   playChord,
   chordTimer
+
+// Classic scripts also work when opening index.html directly from disk.
+async function windowRain() {
+  const encoded = await new Promise((resolve, reject) => {
+    const script = loadScript('assets/generated/window-rain.js?v=f3598c635a58')
+    script.onload = () => {
+      resolve(script.rain)
+      script.remove()
+    }
+    script.onerror = reject
+  })
+  const bytes = Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0))
+  const loop = audio.createBufferSource()
+  loop.buffer = await audio.decodeAudioData(bytes.buffer)
+  loop.loop = true
+  const level = audio.createGain()
+  level.gain.setValueAtTime(0, audio.currentTime)
+  level.gain.linearRampToValueAtTime(0.58, audio.currentTime + 1.2)
+  loop.connect(level).connect(master)
+  loop.start()
+}
+
 function ambience() {
   master = audio.createGain()
   master.gain.value = 0
   master.connect(audio.destination)
-  const rain = audio.createBuffer(2, audio.sampleRate * 7, audio.sampleRate)
-  for (let ch = 0; ch < 2; ch++) {
-    const samples = rain.getChannelData(ch)
-    let a = 0,
-      b = 0
-    for (let i = 0; i < samples.length; i++) {
-      const n = Math.random() * 2 - 1
-      a = 0.982 * a + 0.018 * n
-      b = 0.75 * b + 0.25 * n
-      samples[i] = a * 0.34 + b * 0.049
-    }
-  }
-  const loop = audio.createBufferSource()
-  loop.buffer = rain
-  loop.loop = true
-  loop.connect(master)
-  loop.start()
+  windowRain().catch(() => console.warn('Rain unavailable, continuing with piano.'))
+  // A soft fundamental with enough overtones to carry on small speakers.
+  const piano = audio.createPeriodicWave([0, 0, 0, 0, 0], [0, 1, 0.31, 0.12, 0.055])
   let index = 0
   playChord = () => {
     const notes = [
@@ -126,9 +134,12 @@ function ambience() {
       const start = audio.currentTime + (i < 4 ? i * 0.083 : i === 4 ? 1.32 : 2.655)
       const osc = audio.createOscillator(),
         gain = audio.createGain()
+      osc.setPeriodicWave(piano)
       osc.frequency.value = 440 * Math.pow(2, (note - 69) / 12)
       gain.gain.setValueAtTime(0, start)
-      gain.gain.linearRampToValueAtTime(i < 2 ? 0.046 : 0.027, start + 0.21)
+      const peak = i < 2 ? 0.066 : 0.058
+      gain.gain.linearRampToValueAtTime(peak, start + 0.055)
+      gain.gain.exponentialRampToValueAtTime(peak * 0.32, start + 1.65)
       gain.gain.exponentialRampToValueAtTime(0.0001, start + 5.8)
       osc.connect(gain).connect(master)
       osc.start(start)

@@ -21,7 +21,7 @@ stamp(
 )
 stamp(
   'assets/js/portfolio.js',
-  /(assets\/(?:images\/studio\.webp|js\/case-studies\.js))(?:\?v=\w+)?/g
+  /(assets\/(?:generated\/window-rain\.js|images\/studio\.webp|js\/case-studies\.js))(?:\?v=\w+)?/g
 )
 stamp('assets/js/surfaces.js', /(assets\/generated\/(?:first-preview|previews)\.js)(?:\?v=\w+)?/g)
 stamp('assets/js/start.js', /(assets\/[\w./-]+\.js)(?:\?v=\w+)?/g)
