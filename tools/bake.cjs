@@ -87,15 +87,27 @@ for (let [A, B, c] of parts) {
     result[offset++] = Math.round((255 * window) / 36)
   }
 }
-// Decode in parallel with the remaining scripts. No fetch required for local file previews.
-const packed = require('zlib').gzipSync(result, { level: 8 }).toString('base64')
+// Separate the two channels before compression. Ambient values change gradually
+// along vertex rows, while the window channel has long runs of identical values.
+const channels = Buffer.alloc(result.length)
+for (let i = 0; i < count; i++) {
+  channels[i] = result[2 * i] - (i ? result[2 * i - 2] : 0)
+  channels[count + i] = result[2 * i + 1]
+}
+const packed = require('zlib').gzipSync(channels, { level: 9 }).toString('base64')
 fs.writeFileSync(
   __dirname + '/../assets/generated/light.js',
-  `window.studioBake=(async()=>{
+  `document.currentScript.bake=(async()=>{
   const encoded='${packed}'
   const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(encoded):Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
-  return new Uint8Array(await new Response(stream).arrayBuffer())
+  const channels=new Uint8Array(await new Response(stream).arrayBuffer())
+  const data=new Uint8Array(channels.length)
+  for(let i=0,n=channels.length/2,value=0;i<n;i++){
+    data[i*2]=value=(value+channels[i])&255
+    data[i*2+1]=channels[n+i]
+  }
+  return data
 })().catch(()=>null)
 `
 )

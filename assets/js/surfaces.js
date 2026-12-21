@@ -75,7 +75,6 @@ function makeSurfaces(T, scene, invalidate, phoneCenter, colors, plaque, shelfZ)
         c.textAlign = align
         c.fillStyle = color
         c.fillText(s, x, y, max)
-        return c.measureText(s).width
       }
       function wrap(s, x, y, w, size, lh, color = ink, weight = 400, paint = true) {
         font(size, weight)
@@ -938,7 +937,8 @@ function makeSurfaces(T, scene, invalidate, phoneCenter, colors, plaque, shelfZ)
       c.drawImage(photo, px + (pw - dw) / 2, py + (ph - dh) / 2, dw, dh)
     }
     function option(id, s, a, y, action, color = amber, size = 22) {
-      const len = text(s, a, y, size, color, 500)
+      text(s, a, y, size, color, 500)
+      const len = c.measureText(s).width
       hit(id, s, a - 8, y - 33, len + 16, 49, action)
     }
     rect(dark)

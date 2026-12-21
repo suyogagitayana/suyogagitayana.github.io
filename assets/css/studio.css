@@ -106,7 +106,8 @@ svg {
   container-type: size;
 }
 #stage:not(.ready) canvas {
-  background: url(../images/studio.webp?v=572b089a455b) center / contain no-repeat;
+  pointer-events: none;
+  background: url(../images/studio.webp?v=86686473a42b) center / contain no-repeat;
 }
 @media (max-width: 719px) {
   #stage:not(.ready) canvas {
@@ -557,7 +558,7 @@ header a span {
 
 @media (max-width: 719px) and (max-aspect-ratio: 3/4) {
   #stage:not(.ready) canvas {
-    background-image: url(../images/portrait.webp?v=77de744d882b);
+    background-image: url(../images/portrait.webp?v=45889f28ce68);
     background-size: 100% auto;
   }
 }

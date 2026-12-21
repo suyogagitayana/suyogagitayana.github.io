@@ -20,12 +20,16 @@ function makeStudio(T) {
     m.finish = c
     return put(m, ...args)
   }
-  // Reuse local-space prototypes. Each instance owns its attributes because
-  // book pages, cushions and slats edit positions, normals or UVs afterwards.
+  // Share immutable primitives until batching. Only sculpted or UV-edited
+  // instances need writable geometry.
+  function editable(mesh) {
+    mesh.geometry = new T.BufferGeometry().copy(mesh.geometry)
+    return mesh.geometry.attributes
+  }
   const prototypes = new Map()
   function primitive(key, create) {
     if (!prototypes.has(key)) prototypes.set(key, create())
-    return new T.BufferGeometry().copy(prototypes.get(key))
+    return prototypes.get(key)
   }
   // Split each face near its edges for rounded joinery and baked contact shadows.
   function box(p, c, x, y, z, w, h, d, r = 0.012, rx = 0, ry = 0, rz = 0, minWidthSegments = 0) {
@@ -103,7 +107,10 @@ function makeStudio(T) {
   }
   function oval(p, c, x, y, z, w, h, d, rx = 0, ry = 0, rz = 0, n = 16) {
     return mesh(
-      primitive(n, () => new T.SphereGeometry(1, n, (n * 0.65) | 0)).scale(w, h, d),
+      primitive(['oval', n, w, h, d].join('/'), () => {
+        const sphere = primitive(n, () => new T.SphereGeometry(1, n, (n * 0.65) | 0))
+        return new T.BufferGeometry().copy(sphere).scale(w, h, d)
+      }),
       c,
       p,
       x,
@@ -115,7 +122,8 @@ function makeStudio(T) {
     )
   }
   function loop(p, c, x, y, z, r, t, rx = 0, ry = 0) {
-    return mesh(new T.TorusGeometry(r, t, 8, 36), c, p, x, y, z, rx, ry)
+    const ring = primitive(['ring', r, t].join('/'), () => new T.TorusGeometry(r, t, 8, 36))
+    return mesh(ring, c, p, x, y, z, rx, ry)
   }
   function line(p, c, a, b, r, t = r) {
     let v = V(...a),
@@ -300,7 +308,7 @@ function makeStudio(T) {
   for (let i = 0; i < 13; i++) {
     const slat = box(left, wood, 0, 3.662 - i * 0.035, 0.288, 3.58, 0.021, 0.217, 0.004)
     slat.motion = 'blinds'
-    const uv = slat.geometry.attributes.uv
+    const uv = editable(slat).uv
     for (let j = 0; j < uv.count; j++) uv.setY(j, i)
   }
   for (const u of [-1, 1]) {
@@ -368,7 +376,7 @@ function makeStudio(T) {
     for (const end of [-1, 1]) oval(book, cover, 0, end * 0.043, 0, 0.009, 0.004, 0.009, 0, 0, 0, 8)
     function leafBlock(side, color, width, height, depth, offset, bow) {
       const block = box(book, color, 0, 0, 0, width, height, depth, 0.002, 0, 0, 0, 10)
-      const a = block.geometry.attributes.position
+      const a = editable(block).position
       for (let i = 0; i < a.count; i++) {
         const t = 0.5 + (side * a.getX(i)) / width
         const arch = Math.sin(PI * t)
@@ -422,7 +430,7 @@ function makeStudio(T) {
   loop(clock, brass, 0, 0, 0.05, 0.36, 0.018)
   // Map the cylinder cap's radial UVs to an upright dial.
   const dial = cyl(clock, 'clock', 0, 0, 0.05, 0.351, 0.013, 0.351, PI / 2, 0, 64)
-  const uv = dial.geometry.attributes.uv
+  const uv = editable(dial).uv
   for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i), 1 - uv.getX(i))
   root.userData.frame = V(2.257, 3.895, -2.566)
   box(root, blk, 2.257, 3.12, -2.516, 1.09, 1.55, 0.1).motion = 'frame'
@@ -1128,13 +1136,13 @@ function makeStudio(T) {
   box(chair, frame, 0, 0.71, 0, 1.065, 0.17, 0.905, 0.083)
   const seat = box(chair, fabric, 0, 0.811, 0, 1.087, 0.184, 0.969, 0.091)
   seat.linen = true
-  const sp = seat.geometry.attributes.position
+  const sp = editable(seat).position
   for (let i = 0; i < sp.count; i++)
     sp.setY(i, sp.getY(i) + 0.18 * sp.getX(i) ** 2 - 0.044 * Math.max(0, -sp.getZ(i) * 2) ** 4)
   const back = group(chair, 0, 0.811, 0.398, 0.173)
   function contour(color, w, h, d, z) {
     const m = box(back, color, 0, 0.59, z, w, h, d, d * 0.48)
-    const p = m.geometry.attributes.position,
+    const p = editable(m).position,
       n = m.geometry.attributes.normal
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i),
@@ -1297,7 +1305,7 @@ function makeStudio(T) {
   // Shape the folded thigh and the arch of the back in a single continuous coat.
   const trunk = group(cat, 0, 0, 0)
   const bodyMesh = oval(trunk, fur, -0.057, 0.158, -0.066, 0.425, 0.239, 0.318, 0, 0, 0, 80)
-  const shellPoints = bodyMesh.geometry.attributes.position
+  const shellPoints = editable(bodyMesh).position
   for (let i = 0; i < shellPoints.count; i++) {
     const x = shellPoints.getX(i),
       y = shellPoints.getY(i),
@@ -1559,7 +1567,7 @@ function makeStudio(T) {
       b = h / 2,
       c = d / 2
     const pad = box(parent, color, 0, 0, 0, w, h, d, c * 0.93, 0, 0, 0, tufted ? 36 : 18)
-    const p = pad.geometry.attributes.position
+    const p = editable(pad).position
     function surface(x, y) {
       const u = x / a,
         v = y / b

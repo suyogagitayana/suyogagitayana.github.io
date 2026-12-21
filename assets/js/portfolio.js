@@ -242,7 +242,7 @@ function showText(forced = false) {
   plain.hidden = false
   plain.innerHTML =
     (textOnly
-      ? '<img src="assets/images/studio.webp?v=572b089a455b" alt="Suyoga’s coding room">'
+      ? '<img src="assets/images/studio.webp?v=86686473a42b" alt="Suyoga’s coding room">'
       : '<a href="#hero">← Return to the 3D studio</a>') +
     '<div class="profile"><h1>' +
     fullName +

@@ -1,10 +1,5 @@
 // Let the room preview paint before the main thread builds the WebGL scene.
 requestAnimationFrame(async function startStudio() {
-  let bake = await window.studioBake
-  if (!bake) {
-    showText(true)
-    return
-  }
   const stage = document.querySelector('#stage'),
     canvas = stage.querySelector('canvas'),
     T = window.THREE
@@ -836,6 +831,11 @@ requestAnimationFrame(async function startStudio() {
     if (name === 'ear') neck.attach(pivot)
   }
   let chair, volume, torso, legs, eyes, lids, handset
+  let bake = await window.studioBake
+  if (!bake) {
+    showText(true)
+    return
+  }
   for (const [key, g] of batches) {
     const geo = merge(g, key === 'solid')
     if (key === 'solid') {
@@ -1094,12 +1094,12 @@ requestAnimationFrame(async function startStudio() {
     bookPeek = 0
   let open = 0,
     hoverAt = 0,
-    restAt = 0
+    restAt = Infinity
   const order = [1, 2, 3, 4, 6, 5, 0]
   const cues = [1, 2, 3, 4, 6, 5, 0, -3, -2]
   const clamp = T.MathUtils.clamp
   function highlight(i = 0) {
-    if (state.stop || journey) i = 0
+    if (!stage.classList.contains('ready') || state.stop || journey) i = 0
     if (i === highlighted) return
     highlighted = i
     hoverAt = performance.now()
@@ -1109,8 +1109,14 @@ requestAnimationFrame(async function startStudio() {
   // Pointer and keyboard focus take priority over the ambient sequence.
   function animateObjects(now, k) {
     const idle =
-      !state.stop && !journey && !drag && !highlighted && !reduced.matches && wakeTime === null
-    const elapsed = now - restAt
+      now >= restAt &&
+      !state.stop &&
+      !journey &&
+      !drag &&
+      !highlighted &&
+      !reduced.matches &&
+      wakeTime === null
+    const elapsed = Math.max(0, now - restAt)
     const introLength = cues.length * 1100
     const intro = elapsed < introLength
     const gap = intro ? 1100 : 4000
@@ -1389,6 +1395,8 @@ requestAnimationFrame(async function startStudio() {
       releasePrograms = null
     }
     if (!stage.classList.contains('ready')) {
+      // Match the neutral loading preview before starting the idle tour.
+      restAt = performance.now() + 600
       stage.classList.add('ready')
       whenIdle(prepareFirst)
       whenIdle(prepareDaylight)
@@ -1485,7 +1493,7 @@ requestAnimationFrame(async function startStudio() {
     state.stop = index >= 0 ? 2 : Math.max(0, stops.indexOf(id))
     if (old !== state.stop) state.certPage = 0
     resetHint()
-    if (!state.stop) restAt = performance.now() + (initial ? 0 : 960)
+    if (!initial && !state.stop) restAt = performance.now() + 960
     state.project = Math.max(index, 0)
     state.preview = false
     $('#studio').classList.toggle('reading', state.stop > 0)
@@ -1745,5 +1753,11 @@ requestAnimationFrame(async function startStudio() {
     window.addEventListener(event, resetHint, { capture: true, passive: true })
   }
   renderer.compile(scene, camera)
+  renderer.getContext().flush()
   route(true)
+  // Resolve program metadata before the first frame queues texture and mesh uploads.
+  for (const program of renderer.info.programs) {
+    program.getUniforms()
+    program.getAttributes()
+  }
 })
