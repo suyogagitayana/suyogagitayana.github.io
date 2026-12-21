@@ -27,22 +27,6 @@ const projects = [
     image: 'tcg-engine.jpg',
   },
   {
-    id: 'steam-sales',
-    name: 'Steam Sales',
-    desc: 'Explore Steam sales with interactive charts. Use filters to narrow the results and compare sales trends across the games you’re interested in.',
-    tags: ['React', 'Data Visualization'],
-    url: 'https://suyogagitayana.github.io/steam-sale/',
-    image: null,
-  },
-  {
-    id: 'react-pages',
-    name: 'React Pages',
-    desc: 'A starting point for React projects on GitHub Pages. The template includes the setup needed to build and publish a static site.',
-    tags: ['React', 'Template'],
-    url: 'https://github.com/suyogagitayana/react-pages',
-    image: null,
-  },
-  {
     id: 'git-switch',
     name: 'Git Switch',
     desc: 'A desktop tool for switching GitHub accounts. Move between personal and work projects without running Git configuration commands each time.',
@@ -52,6 +36,7 @@ const projects = [
   },
   {
     id: 'gutenverse',
+    work: true,
     name: 'Gutenverse',
     desc: 'Gutenverse extends the WordPress block editor. I worked on blocks and forms and helped prepare releases.',
     tags: ['WordPress', 'React'],
@@ -60,6 +45,7 @@ const projects = [
   },
   {
     id: 'jnews',
+    work: true,
     name: 'JNews',
     desc: 'A WordPress theme for news and magazine sites, designed to help editors manage and publish articles while keeping pages fast.',
     tags: ['WordPress', 'PHP'],
@@ -67,6 +53,7 @@ const projects = [
     image: 'jnews.png',
   },
 ]
+const firstWorkProject = projects.findIndex((p) => p.work)
 const experience =
   '<h3 class="experience-company">Jegstudio <span>Bali, Indonesia · Full-time · On-site</span></h3> <article class="experience-role"> <p class="experience-date"><time datetime="2022-03">Mar 2022</time> — <time datetime="2026-11">Nov 2026</time></p> <div> <h4>Senior Software Engineer</h4> <p>I led a project at Jegstudio, planned development work, reviewed code and coordinated releases. I built forms and integrated APIs for subscriptions, payments and customer accounts. I also worked on performance, accessibility and browser compatibility.</p> </div> </article> <article class="experience-role"> <p class="experience-date"><time datetime="2019-03">Mar 2019</time> — <time datetime="2022-02">Feb 2022</time></p> <div> <h4>Software Engineer</h4> <p>I built responsive interfaces and backend features with PHP, JavaScript, HTML and CSS. I created reusable components, connected external services and fixed bugs across shared codebases.</p> </div> </article> <a class="text-link" href="https://www.linkedin.com/in/suyogagitayana/" target="_blank" rel="noopener noreferrer">Full experience on LinkedIn <span aria-hidden="true">↗</span></a>'
 const $ = (selector) => document.querySelector(selector)

@@ -23,12 +23,12 @@ function loadRoom() {
     'assets/generated/light.js?v=96db93998267',
     'assets/vendor/three/three.min.js?v=170c6789f432',
     'assets/js/room.js?v=70e9ea1f9009',
-    'assets/js/surfaces.js?v=a0622b1f9ed6',
-    'assets/js/view.js?v=e1cc93e886e4',
+    'assets/js/surfaces.js?v=8472e696293e',
+    'assets/js/view.js?v=7f515faf71e4',
   ])
     loadScript(src)
 }
-const contentScript = loadScript('assets/js/portfolio.js?v=970bbf4507b5')
+const contentScript = loadScript('assets/js/portfolio.js?v=e9514412a858')
 if (location.hash === '#text') {
   contentScript.onload = () => {
     if (location.hash === '#text') showText()

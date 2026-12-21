@@ -949,11 +949,21 @@ function makeSurfaces(T, scene, invalidate, phoneCenter, colors, plaque, shelfZ)
       screenshot(x, 73, w, H - 83)
       return
     }
-    const work = state.project > 5
+    const work = p.work
     option('personal', 'Personal', x, 41, 'personal', work ? grey : amber)
     option('work', 'Work', x + 124, 41, 'work', work ? amber : grey)
     rect(amber, x + (work ? 124 : 0), projectBarHeight - 3, work ? 54 : 84, 3)
-    text('0' + (state.project + 1) + ' / 08', W - x, 41, 19, grey, 400, mono, 'right')
+    const number = (n) => String(n).padStart(2, '0')
+    text(
+      number(state.project + 1) + ' / ' + number(projects.length),
+      W - x,
+      41,
+      19,
+      grey,
+      400,
+      mono,
+      'right'
+    )
     const bodyWidth = tall ? w : w * 0.493
     text(p.name, x, tall ? 120 : 134, tall ? 48 : 53, white, 600, sans, 'left', bodyWidth)
     text(
@@ -994,68 +1004,29 @@ function makeSurfaces(T, scene, invalidate, phoneCenter, colors, plaque, shelfZ)
       c.lineJoin = 'round'
       c.lineCap = 'round'
       c.strokeStyle = blue
-      if (p.id === 'steam-sales') {
-        // A chart motif without invented sales figures.
-        for (let i = -4; i <= 4; i++) {
-          rect('#2a394a', i * 38, -90, 1, 180)
-          rect('#2a394a', -152, i * 22, 304, 1)
-        }
+      c.beginPath()
+      c.moveTo(-153, 46)
+      c.lineTo(153, 46)
+      c.stroke()
+      c.strokeStyle = amber
+      c.beginPath()
+      c.moveTo(-112, 46)
+      c.bezierCurveTo(-48, 46, -100, -52, -18, -52)
+      c.lineTo(101, -52)
+      c.stroke()
+      for (const [x, y] of [
+        [-112, 46],
+        [0, 46],
+        [112, 46],
+        [-18, -52],
+        [101, -52],
+      ]) {
+        c.strokeStyle = y > 0 ? blue : amber
+        c.fillStyle = dark
         c.beginPath()
-        c.moveTo(-152, -62)
-        for (const [x, y] of [
-          [-108, -16],
-          [-67, -59],
-          [-22, 19],
-          [39, 19],
-          [65, 73],
-          [107, 6],
-          [152, -8],
-        ])
-          c.lineTo(x, y)
-        c.stroke()
-        c.fillStyle = amber
-        c.beginPath()
-        c.arc(65, 73, 7, 0, Math.PI * 2)
+        c.arc(x, y, 13, 0, Math.PI * 2)
         c.fill()
-        text('%', 64, 52, 24, amber, 500, mono, 'center')
-      } else if (p.id === 'react-pages') {
-        for (let i = 2; i >= 0; i--) {
-          const x = -151 + i * 29,
-            y = -55 - i * 21
-          rect(dark, x, y, 240, 160)
-          c.strokeRect(x, y, 240, 160)
-          rect(blue, x, y + 24, 240, 2)
-          for (let j = 0; j < 3; j++) rect(j === 0 ? amber : blue, x + 11 + j * 11, y + 10, 5, 5)
-        }
-        rect('#23374a', -135, -14, 92, 103)
-        rect(amber, -26, -7, 79, 9)
-        for (let i = 0; i < 4; i++) rect('#56768a', -26, 21 + 14 * i, i === 3 ? 64 : 98, 5)
-        text('</>', -90, 50, 33, blue, 500, mono, 'center')
-      } else {
-        c.beginPath()
-        c.moveTo(-153, 46)
-        c.lineTo(153, 46)
         c.stroke()
-        c.strokeStyle = amber
-        c.beginPath()
-        c.moveTo(-112, 46)
-        c.bezierCurveTo(-48, 46, -100, -52, -18, -52)
-        c.lineTo(101, -52)
-        c.stroke()
-        for (const [x, y] of [
-          [-112, 46],
-          [0, 46],
-          [112, 46],
-          [-18, -52],
-          [101, -52],
-        ]) {
-          c.strokeStyle = y > 0 ? blue : amber
-          c.fillStyle = dark
-          c.beginPath()
-          c.arc(x, y, 13, 0, Math.PI * 2)
-          c.fill()
-          c.stroke()
-        }
       }
       c.restore()
     }

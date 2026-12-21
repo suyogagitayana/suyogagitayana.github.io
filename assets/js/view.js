@@ -1406,7 +1406,7 @@ requestAnimationFrame(async function startStudio() {
     }
   }
   const projectHash = (i) =>
-    i === 0 ? '#projects' : i === 6 ? '#work-projects' : '#project-' + projects[i].id
+    i === 0 ? '#projects' : i === firstWorkProject ? '#work-projects' : '#project-' + projects[i].id
   function activate(action) {
     if (action === 'cert-prev' || action === 'cert-next') {
       const pages = Math.ceil(certifications.length / 2)
@@ -1481,7 +1481,7 @@ requestAnimationFrame(async function startStudio() {
       story || project
         ? projects.findIndex((p) => p.id === id.slice(story ? 6 : 8).split('/')[0])
         : -1
-    if (id === 'work-projects') index = 6
+    if (id === 'work-projects') index = firstWorkProject
     state.stop = index >= 0 ? 2 : Math.max(0, stops.indexOf(id))
     if (old !== state.stop) state.certPage = 0
     resetHint()
