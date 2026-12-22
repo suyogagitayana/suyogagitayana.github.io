@@ -1247,7 +1247,7 @@ requestAnimationFrame(async function startStudio() {
         b = portraitRoom() ? 0.865 : iso
       return { p: home, a, b, s: roomSpan(a, b) }
     }
-    if (state.stop === 1 && aspect < 1.045) {
+    if (state.stop === 1 && state.singlePage) {
       return {
         p: p.clone().add(vec(0.1764 * aboutScale, 0, 0).applyAxisAngle(vec(0, 1, 0), -1.73)),
         a,
@@ -1276,7 +1276,9 @@ requestAnimationFrame(async function startStudio() {
       renderer.setDrawingBufferSize(w, h, ratio)
     aspect = w / h
     const portrait = w < 980 && aspect < 1.18
-    if (state.vertical !== portrait) {
+    const singlePage = aspect < 1.045
+    if (state.vertical !== portrait || state.singlePage !== singlePage) {
+      state.singlePage = singlePage
       state.vertical = portrait
       if (stage.classList.contains('ready')) {
         ui.paint()
@@ -1453,11 +1455,11 @@ requestAnimationFrame(async function startStudio() {
       ([1, 6].includes(state.stop) ? fullName : 'Suyoga Gitayana') +
       '</h1>' +
       [
-        '<p>Full Stack Developer. Use the section links to explore.</p>',
-        '<p>' + intro + ' Open to work.</p>',
+        '<p>' + roleTitle + '. Use the section links to explore.</p>',
+        '<p>' + roleTitle + '. ' + intro + ' Open to work.</p>',
         '<h2>' + p.name + '</h2><p>' + p.desc + '</p>',
         experience,
-        '<p>' + tech.join(', ') + '</p>',
+        skillsMarkup,
         '<p>Open to work</p>',
         '<p>Professional certifications</p>',
       ][state.stop]

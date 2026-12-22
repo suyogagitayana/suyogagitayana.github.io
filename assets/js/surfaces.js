@@ -544,23 +544,22 @@ function makeSurfaces(T, scene, invalidate, phoneCenter, colors, plaque, shelfZ)
     rect(paper, 358, 416, 4, 10)
     text('Pande Gede Suyoga', 240, 504, 36, ink, 600, sans, 'center')
     text('Adi Gitayana', 240, 544, 36, ink, 600, sans, 'center')
-    text('Full Stack Developer', 240, 589, 24, olive, 400, sans, 'center')
+    text(roleTitle, 240, 589, 24, olive, 400, sans, 'center')
   })
   // The illustration travels on the last leaf and settles against the cover.
   leaves[2].pivot.add(front.board)
   front.board.position.z = -0.011
   const restCurve = front.board.geometry.attributes.position.clone()
   const about = page(1, ({ text, rect, wrap }) => {
-    text('About', 53, 115, 83, ink, 600)
+    if (state.singlePage) {
+      text('About', 53, 70, 56, ink, 600)
+      text(fullName, 55, 102, 23, ink, 600, sans, 'left', 361)
+      text(roleTitle, 55, 129, 22, olive, 400)
+    } else text('About', 53, 115, 83, ink, 600)
     rect('#a35937', 55, 144, 361, 3)
-    const paragraphs = [
-      'Hi, I’m Suyoga, a Full Stack Developer based in Bali, Indonesia.',
-      'I’ve built React interfaces, written APIs in PHP and Node.js, and integrated payment services.',
-      'I also build tools for fun. Take a look at Projects on the monitor.',
-    ]
     let size = 27
     const layout = (paint) =>
-      paragraphs.reduce(
+      aboutParagraphs.reduce(
         (y, line) => wrap(line, 55, y, 367, size, size * 1.23, ink, 400, paint) + 12,
         181
       )
@@ -610,25 +609,25 @@ function makeSurfaces(T, scene, invalidate, phoneCenter, colors, plaque, shelfZ)
       text('Experience', 33, 245, 62, ink, 600)
       text('Jegstudio    /    Bali, Indonesia', 37, 281, 22, '#713721', 400, mono)
       rect('#856c52', 37, 305, 475, 1)
-      text('MAR 2022 — NOV 2026', 37, 348, 19, '#873a21', 400, mono)
-      text('Senior Software Engineer', 36, 384, 30, ink, 600)
+      text('MAR 2022 — NOV 2026', 37, 340, 19, '#873a21', 400, mono)
+      text('Senior Software Engineer', 36, 378, 30, ink, 600)
       wrap(
-        'I led a project, reviewed code and planned releases. I built forms and integrated APIs for payments and subscriptions.',
+        'I led a team of 3–4 developers on Gutenverse. I built about 40 of its 57 Gutenberg blocks and the online store for Gutenverse PRO.',
         37,
-        421,
-        469,
+        414,
+        476,
         23,
-        29
+        28
       )
       text('MAR 2019 — FEB 2022', 37, 553, 19, '#873a21', 400, mono)
       text('Software Engineer', 36, 591, 30, ink, 600)
       wrap(
-        'I built responsive interfaces and reusable PHP and JavaScript components, and connected external services.',
+        'I built JNews features in PHP and JavaScript and extended its Elementor and WPBakery integrations.',
         37,
         628,
-        470,
+        476,
         23,
-        29
+        28
       )
       rect('#856c52', 37, 714, 475, 1)
       text('Work projects  →', 37, 763, 23, ink, 600)
@@ -638,20 +637,6 @@ function makeSurfaces(T, scene, invalidate, phoneCenter, colors, plaque, shelfZ)
       grain()
     }
   )
-  const kinds = [
-    'Interface',
-    'Language',
-    'Server',
-    'Integration',
-    'Database',
-    'Publishing',
-    'Runtime',
-    'Automation',
-    'Services',
-    'UI',
-    'Versioning',
-    'APIs',
-  ]
   surface(
     4,
     [4.207, 2.093, shelfZ + 0.509],
@@ -672,7 +657,7 @@ function makeSurfaces(T, scene, invalidate, phoneCenter, colors, plaque, shelfZ)
     }
   )
   const stacks = []
-  for (let i = 0; i < tech.length; i++) {
+  for (let i = 0; i < skillBooks.length; i++) {
     stacks.push(
       surface(
         4,
@@ -696,8 +681,7 @@ function makeSurfaces(T, scene, invalidate, phoneCenter, colors, plaque, shelfZ)
           rect(g)
           for (let x of [22, 30, 118, 814, 821]) rect(fg, x, 0, 2, height)
           text(String(i + 1).padStart(2, '0'), 74, 87, 43, fg, 400, mono, 'center')
-          text(tech[i], 142, 92, 65, fg, 600, sans, 'left', 490)
-          text(kinds[i], 787, 84, 36, fg, 400, mono, 'right')
+          text(skillBooks[i], 148, 89, 57, fg, 600, sans, 'left', 640)
           grain(0.16)
         }
       )
@@ -892,7 +876,7 @@ function makeSurfaces(T, scene, invalidate, phoneCenter, colors, plaque, shelfZ)
         round(198, 515, 84, 36, 18, night)
       } else {
         text('Suyoga Gitayana', 240, 370, 48, white, 600, sans, 'center', 434)
-        text('Full Stack Developer', 240, 417, 27, white, 400, sans, 'center')
+        text(roleTitle, 240, 417, 27, white, 400, sans, 'center')
         text('Bali, Indonesia', 240, 459, 25, mint, 500, sans, 'center')
         const labels = ['Email', 'GitHub', 'LinkedIn']
         for (const [i, [label, url]] of channels.entries()) {

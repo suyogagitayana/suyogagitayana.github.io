@@ -277,6 +277,9 @@ body:not(.day) #light svg + svg {
   color: var(--muted);
   margin: 0.5rem 0;
 }
+#plain .skill-name {
+  display: inline-block;
+}
 #plain .role {
   font-size: 1.23rem;
   color: var(--gold);

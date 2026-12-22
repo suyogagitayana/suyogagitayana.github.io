@@ -54,8 +54,24 @@ const projects = [
   },
 ]
 const firstWorkProject = projects.findIndex((p) => p.work)
-const experience =
-  '<h3 class="experience-company">Jegstudio <span>Bali, Indonesia · Full-time · On-site</span></h3> <article class="experience-role"> <p class="experience-date"><time datetime="2022-03">Mar 2022</time> — <time datetime="2026-11">Nov 2026</time></p> <div> <h4>Senior Software Engineer</h4> <p>I led a project at Jegstudio, planned development work, reviewed code and coordinated releases. I built forms and integrated APIs for subscriptions, payments and customer accounts. I also worked on performance, accessibility and browser compatibility.</p> </div> </article> <article class="experience-role"> <p class="experience-date"><time datetime="2019-03">Mar 2019</time> — <time datetime="2022-02">Feb 2022</time></p> <div> <h4>Software Engineer</h4> <p>I built responsive interfaces and backend features with PHP, JavaScript, HTML and CSS. I created reusable components, connected external services and fixed bugs across shared codebases.</p> </div> </article> <a class="text-link" href="https://www.linkedin.com/in/suyogagitayana/" target="_blank" rel="noopener noreferrer">Full experience on LinkedIn <span aria-hidden="true">↗</span></a>'
+const roleTitle = 'Senior Full Stack Developer'
+const experience = `
+  <h3 class="experience-company">Jegstudio <span>Bali, Indonesia · Full-time · On-site</span></h3>
+  <article class="experience-role">
+    <p class="experience-date"><time datetime="2022-03">Mar 2022</time> — <time datetime="2026-11">Nov 2026</time></p>
+    <h4>Senior Software Engineer (Technical Lead)</h4>
+    <p>I led a team of three to four developers working on Gutenverse and Gutenverse PRO. I set coding standards, reviewed code and coordinated releases every two to four weeks.</p>
+    <p>I built about 40 of the plugin’s 57 Gutenberg blocks and designed the architecture that lets PRO extend the free plugin. I used the same settings to generate CSS in JavaScript and PHP so published pages matched the editor preview.</p>
+    <p>To speed up pages, I cached generated styles and loaded scripts and styles only for the blocks on each page.</p>
+    <p>For Gutenverse PRO, I built a React dashboard and PHP REST APIs on top of WooCommerce. I designed the MySQL tables for purchases, subscriptions and licenses, integrated PayPal and Lemon Squeezy, and tested API permissions with Postman.</p>
+  </article>
+  <article class="experience-role">
+    <p class="experience-date"><time datetime="2019-03">Mar 2019</time> — <time datetime="2022-02">Feb 2022</time></p>
+    <h4>Software Engineer</h4>
+    <p>I built features and fixed bugs in JNews, a WordPress theme, using PHP and JavaScript. I extended its Elementor and WPBakery integrations so users could customize layouts in either editor.</p>
+  </article>
+  <a class="text-link" href="https://www.linkedin.com/in/suyogagitayana/" target="_blank" rel="noopener noreferrer">Full experience on LinkedIn <span aria-hidden="true">↗</span></a>
+`
 const $ = (selector) => document.querySelector(selector)
 const socials = {
   github: 'https://github.com/suyogagitayana',
@@ -190,22 +206,29 @@ const certifications = [
     url: 'https://www.hackerrank.com/certificates/62a215af9a92',
   },
 ]
-const tech = [
-  'React',
-  'JavaScript',
-  'PHP',
-  'REST APIs',
-  'MySQL',
-  'WordPress',
-  'Node.js',
-  'Python',
-  'Backend',
-  'Frontend',
-  'GitHub',
-  'AI Integration',
+// Each skill has one spine on the 3D shelf.
+const skillGroups = [
+  { label: 'Frontend & tooling', skills: ['React', 'JavaScript', 'Webpack'] },
+  { label: 'Backend & databases', skills: ['PHP', 'Node.js', 'MySQL'] },
+  { label: 'APIs & integrations', skills: ['REST APIs', 'Webhooks', 'Payment APIs'] },
+  { label: 'CMS & e-commerce', skills: ['WordPress', 'Gutenberg', 'WooCommerce'] },
 ]
-const intro =
-  'I’m based in Bali, Indonesia. I’ve built interfaces with React, developed APIs with PHP and Node.js, and integrated payment and subscription services. I also build small tools for fun. You’ll find a few of them below.'
+const skillBooks = skillGroups.flatMap(({ skills }) => skills)
+const skillsMarkup = skillGroups
+  .map(
+    ({ label, skills }) =>
+      '<p><strong>' +
+      label +
+      '</strong><br>' +
+      skills.map((skill) => '<span class="skill-name">' + skill + '</span>').join(' · ') +
+      '</p>'
+  )
+  .join('')
+const aboutParagraphs = [
+  'I’m based in Bali, Indonesia. I’ve spent over seven years building web applications with PHP, React and MySQL.',
+  'I led development of a WordPress plugin with over 1.6 million downloads and built an e-commerce platform serving more than 100 paying customers.',
+]
+const intro = aboutParagraphs.join(' ')
 const external = (url, label) =>
   '<a target="_blank" rel="noopener noreferrer" href="' + url + '">' + label + ' ↗</a>'
 const channels = [
@@ -238,7 +261,7 @@ let textOnly = false
 function showText(forced = false) {
   textOnly = forced || textOnly
   $('#studio').hidden = true
-  document.title = 'Suyoga Gitayana — Full Stack Developer'
+  document.title = 'Suyoga Gitayana — ' + roleTitle
   plain.hidden = false
   plain.innerHTML =
     (textOnly
@@ -246,8 +269,10 @@ function showText(forced = false) {
       : '<a href="#hero">← Return to the 3D studio</a>') +
     '<div class="profile"><h1>' +
     fullName +
-    '</h1><p class="role">Full Stack Developer</p><p>' +
-    intro +
+    '</h1><p class="role">' +
+    roleTitle +
+    '</p><p>' +
+    aboutParagraphs.join('</p><p>') +
     '</p>' +
     '<div class="contact-row"><span>Open to work</span>' +
     channels.map(([label, url]) => external(url, label)).join('') +
@@ -281,9 +306,9 @@ function showText(forced = false) {
       .join('') +
     '<h2>Experience</h2>' +
     experience +
-    '<h2>Skills</h2><p>' +
-    tech.join(' · ') +
-    '</p><h2>Certifications</h2><p>' +
+    '<h2>Skills</h2>' +
+    skillsMarkup +
+    '<h2>Certifications</h2><p>' +
     fullName +
     '</p>' +
     certifications.map((c) => '<p>' + external(c.url, c.title) + ' · ' + c.issuer + '</p>').join('')
