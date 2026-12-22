@@ -36,7 +36,7 @@ function loadRoom() {
   ])
     loadScript(src)
 }
-const contentScript = loadScript('assets/js/portfolio.js?v=085199f4dfed')
+const contentScript = loadScript('assets/js/portfolio.js?v=d9bea73f2e08')
 if (location.hash === '#text') {
   contentScript.onload = () => {
     if (location.hash === '#text') showText()
