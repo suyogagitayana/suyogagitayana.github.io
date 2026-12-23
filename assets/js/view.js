@@ -1419,11 +1419,12 @@ requestAnimationFrame(async function startStudio() {
     i === 0 ? '#projects' : i === firstWorkProject ? '#work-projects' : '#project-' + projects[i].id
   function activate(action) {
     if (action === 'cert-prev' || action === 'cert-next') {
-      const pages = Math.ceil(certifications.length / 2)
-      state.certPage = ((state.certPage || 0) + (action === 'cert-next' ? 1 : -1) + pages) % pages
-      ui.selected.draw()
+      if (journey || ui.paging || certificatePages < 2) return
+      const direction = action === 'cert-next' ? 1 : -1
+      ui.focus('')
+      state.certPage = (state.certPage + direction + certificatePages) % certificatePages
+      ui.turnCertificates(reduced.matches ? 0 : direction)
       semantic()
-      requestDraw()
       return
     }
     if (action === 'preview') {
@@ -1461,7 +1462,7 @@ requestAnimationFrame(async function startStudio() {
         experience,
         skillsMarkup,
         '<p>Open to work</p>',
-        '<p>Professional certifications</p>',
+        '<p>Certifications, page ' + (state.certPage + 1) + ' of ' + certificatePages + '</p>',
       ][state.stop]
     for (const item of ui.selected?.links || []) {
       const btn = document.createElement('button')
@@ -1493,7 +1494,8 @@ requestAnimationFrame(async function startStudio() {
         : -1
     if (id === 'work-projects') index = firstWorkProject
     state.stop = index >= 0 ? 2 : Math.max(0, stops.indexOf(id))
-    if (old !== state.stop) state.certPage = 0
+    if (old !== state.stop)
+      state.certPage = old === 5 && state.stop === 6 ? certificatePages - 1 : 0
     resetHint()
     if (!initial && !state.stop) restAt = performance.now() + 960
     state.project = Math.max(index, 0)
@@ -1547,6 +1549,7 @@ requestAnimationFrame(async function startStudio() {
   }
   function getHit(e) {
     if (journey) return
+    if (state.stop === 6 && ui.paging) return { id: 'paper' }
     const r = canvas.getBoundingClientRect()
     ray.setFromCamera(
       { x: ((e.clientX - r.left) * 2) / r.width - 1, y: 1 - ((e.clientY - r.top) * 2) / r.height },
@@ -1581,6 +1584,14 @@ requestAnimationFrame(async function startStudio() {
   }
   function next(dir) {
     if (journey) return
+    if (state.stop === 6) {
+      if (ui.paging) return
+      const page = state.certPage + dir
+      if (page >= 0 && page < certificatePages) {
+        activate(dir > 0 ? 'cert-next' : 'cert-prev')
+        return
+      }
+    }
     if (state.stop === 2) {
       if (state.preview) {
         activate('preview')
@@ -1660,6 +1671,8 @@ requestAnimationFrame(async function startStudio() {
       if (vertical && Math.abs(dy) >= threshold) next(dy < 0 ? 1 : -1)
       else if (!vertical && state.stop === 2 && Math.abs(dx) >= threshold)
         activate(dx > 0 ? 'prev' : 'next')
+      else if (!vertical && state.stop === 6 && Math.abs(dx) >= threshold)
+        activate(dx > 0 ? 'cert-prev' : 'cert-next')
     }
   }
   canvas.onpointercancel = canvas.onlostpointercapture = (e) => {
@@ -1683,6 +1696,8 @@ requestAnimationFrame(async function startStudio() {
       const d = e.key === 'ArrowRight' ? 1 : -1
       if (!state.stop) turn(yaw + 0.14 * d, pitch)
       else if (state.stop === 2) activate(d === 1 ? 'next' : 'prev')
+      else if (state.stop === 6 && certificatePages > 1)
+        activate(d === 1 ? 'cert-next' : 'cert-prev')
       else next(d)
     } else return
     e.preventDefault()
@@ -1701,8 +1716,11 @@ requestAnimationFrame(async function startStudio() {
     if (gap > 165 || delta * wheelSum < 0) wheelSum = 0
     wheelSum += delta
     if (Math.abs(wheelSum) < 34) return
-    wheelLock = now + (state.stop === 2 ? 345 : 970)
-    next(Math.sign(wheelSum))
+    const direction = Math.sign(wheelSum)
+    const page = state.certPage + direction
+    const withinPlaque = state.stop === 6 && page >= 0 && page < certificatePages
+    wheelLock = now + (state.stop === 2 || withinPlaque ? 345 : 970)
+    next(direction)
     wheelSum = 0
   }
   $('#light').onclick = (e) => {

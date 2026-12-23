@@ -688,6 +688,8 @@ function makeSurfaces(T, scene, invalidate, phoneCenter, colors, plaque, shelfZ)
     )
   }
   // A paged register printed directly on the framed panel.
+  const certHeader = 112
+  const certFooter = certificatePages > 1 ? 136 : 92
   const register = surface(
     6,
     plaque.center.toArray(),
@@ -701,7 +703,7 @@ function makeSurfaces(T, scene, invalidate, phoneCenter, colors, plaque, shelfZ)
         paper = '#fff2d5',
         muted = '#b7d3c8'
       rect('#163531')
-      const pages = Math.ceil(certifications.length / 2),
+      const pages = certificatePages,
         page = state.certPage || 0
       function seal(cx, cy, scale) {
         c.save()
@@ -793,26 +795,41 @@ function makeSurfaces(T, scene, invalidate, phoneCenter, colors, plaque, shelfZ)
         grain(0.17)
         return
       }
-      text('Certifications', 57, 106, 71, paper, 600)
-      text('SG', 895, 98, 37, gold, 500, mono, 'right')
-      rect(gold, 57, 144, 840, 2)
-      certifications.slice(page * 2, page * 2 + 2).forEach(({ title, issuer, url }, i) => {
-        const y = 166 + i * 221
-        seal(111, y + 96, 1)
-        text(issuer, 193, y + 55, 33, muted, 400, mono)
-        text(title, 193, y + 118, 49, paper, 600, sans, 'left', 694)
-        text('View certificate ↗', 193, y + 171, 35, gold, 500)
-        rect('#53716a', 57, y + 207, 840, 2)
-        hit('cert' + i, title + ' · ' + issuer, 44, y, 872, 207, url)
-      })
+      text('Certifications', 57, 87, 64, paper, 600)
+      const number = (n) => String(n).padStart(2, '0')
+      text(number(page + 1) + ' / ' + number(pages), 898, 79, 37, gold, 500, mono, 'right', 280)
+      const top = certHeader
+      const rowHeight = (H - top - certFooter) / certificatesPerPage
+      const first = page * certificatesPerPage
+      rect(gold, 57, top, 840, 2)
+      certifications
+        .slice(first, first + certificatesPerPage)
+        .forEach(({ title, issuer, url }, i) => {
+          const y = top + i * rowHeight
+          seal(106, y + rowHeight / 2, 0.82)
+          text(issuer, 180, y + 46, 32, muted, 400, mono)
+          text(title, 180, y + 100, 46, paper, 600, sans, 'left', 638)
+          text('↗', 892, y + 82, 48, gold, 500, sans, 'right')
+          rect('#53716a', 57, y + rowHeight, 840, 2)
+          hit('cert' + i, title + ' · ' + issuer, 44, y + 2, 872, rowHeight - 2, url)
+        })
       if (pages > 1) {
-        text('‹ Previous', 57, H - 48, 35, gold, 500)
-        text(fullName, 480, H - 76, 28, muted, 500, sans, 'center', 425)
-        text(page + 1 + ' / ' + pages, 480, H - 31, 28, muted, 400, mono, 'center')
-        text('Next ›', 899, H - 48, 35, gold, 500, sans, 'right')
-        hit('priorCert', 'Previous certificates', 28, H - 112, 310, 106, 'cert-prev')
-        hit('nextCert', 'Next certificates', 622, H - 112, 310, 106, 'cert-next')
-      } else text(fullName, 480, H - 47, 38, paper, 500, sans, 'center', 834)
+        const y = H - 85
+        text('‹ Previous', 57, y, 37, gold, 500)
+        text('Next ›', 899, y, 37, gold, 500, sans, 'right')
+        hit('priorCert', 'Previous certificates', 28, H - certFooter + 2, 260, 78, 'cert-prev')
+        hit('nextCert', 'Next certificates', 672, H - certFooter + 2, 260, 78, 'cert-next')
+        const visible = Math.min(7, pages)
+        const start = Math.max(0, Math.min(page - 3, pages - visible))
+        for (let i = 0; i < visible; i++) {
+          const active = start + i === page
+          c.beginPath()
+          c.arc(480 + (i - (visible - 1) / 2) * 39, y - 12, active ? 10 : 7, 0, PI * 2)
+          c.fillStyle = active ? gold : '#698e83'
+          c.fill()
+        }
+      }
+      text(fullName, 480, H - (pages > 1 ? 22 : 34), 36, paper, 500, sans, 'center', 834)
       grain(0.12)
     }
   )
@@ -1117,10 +1134,10 @@ function makeSurfaces(T, scene, invalidate, phoneCenter, colors, plaque, shelfZ)
     // The moving reflection highlights the plaque without cropping its border.
     stacks[0].board.position.z = shelfZ + 0.398 + 0.099 * energy[4]
   }
-  // Scroll the rendered pages inside the physical monitor, keeping its frame still.
+  // The monitor and plaque share a scrolling body with fixed trim.
   let transition = 0,
     restorePage = null
-  function scrollPage(o, dir) {
+  function scrollPage(o, dir, header = projectBarHeight, footer = 0) {
     const material = o.board.material,
       map = material.map,
       sheet = map.image
@@ -1129,9 +1146,10 @@ function makeSurfaces(T, scene, invalidate, phoneCenter, colors, plaque, shelfZ)
     // uploading a multi-megapixel canvas for every animation frame.
     const strip = document.createElement('canvas')
     strip.width = w
-    const bar = Math.round((projectBarHeight * h) / o.height)
-    const body = h - bar
-    strip.height = bar + 2 * body
+    const bar = Math.round((header * h) / o.height)
+    const foot = Math.round((footer * h) / o.height)
+    const body = h - bar - foot
+    strip.height = h + body
     const c = strip.getContext('2d')
     function copyBody(row) {
       c.drawImage(sheet, 0, bar, w, body, 0, bar + row * body, w, body)
@@ -1140,30 +1158,38 @@ function makeSurfaces(T, scene, invalidate, phoneCenter, colors, plaque, shelfZ)
     o.draw()
     c.drawImage(sheet, 0, 0, w, bar, 0, 0, w, bar)
     copyBody(dir > 0 ? 1 : 0)
+    if (foot) c.drawImage(sheet, 0, h - foot, w, foot, 0, strip.height - foot, w, foot)
     const atlas = new T.CanvasTexture(strip)
     atlas.colorSpace = map.colorSpace
     atlas.minFilter = map.minFilter
     atlas.anisotropy = map.anisotropy
-    // Two quads share one draw call. Only the lower quad changes UVs.
+    // Duplicate seam vertices so only the center panel's UVs move.
     const original = o.board.geometry
     const split = new T.BufferGeometry()
     const x = o.w / 2,
-      y = o.h / 2,
-      seam = y - (o.h * bar) / h
-    const row = (height) => [-x, height, 0, x, height, 0]
-    split.setAttribute(
-      'position',
-      new T.Float32BufferAttribute([...row(y), ...row(seam), ...row(seam), ...row(-y)], 3)
-    )
-    split.setIndex([0, 2, 1, 2, 3, 1, 4, 6, 5, 6, 7, 5])
-    const span = body / strip.height
-    const uv = new T.Float32BufferAttribute(
-      [0, 1, 1, 1, 0, 2 * span, 1, 2 * span, 0, 0, 1, 0, 0, 0, 1, 0],
-      2
-    )
+      y = o.h / 2
+    const upper = y - (o.h * bar) / h,
+      lower = -y + (o.h * foot) / h
+    const positions = [],
+      coords = [],
+      indices = []
+    function panel(top, bottom, vTop, vBottom) {
+      const n = positions.length / 3
+      positions.push(-x, top, 0, x, top, 0, -x, bottom, 0, x, bottom, 0)
+      coords.push(0, vTop, 1, vTop, 0, vBottom, 1, vBottom)
+      indices.push(n, n + 2, n + 1, n + 2, n + 3, n + 1)
+    }
+    const span = body / strip.height,
+      base = foot / strip.height
+    panel(y, upper, 1, 1 - bar / strip.height)
+    panel(upper, lower, 0, 0)
+    if (foot) panel(lower, -y, base, 0)
+    const uv = new T.Float32BufferAttribute(coords, 2)
+    split.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
+    split.setIndex(indices)
     split.setAttribute('uv', uv)
     function positionBody(progress) {
-      const bottom = span * (dir > 0 ? 1 - progress : progress)
+      const bottom = base + span * (dir > 0 ? 1 - progress : progress)
       uv.setY(4, bottom + span)
       uv.setY(5, bottom + span)
       uv.setY(6, bottom)
@@ -1300,6 +1326,14 @@ function makeSurfaces(T, scene, invalidate, phoneCenter, colors, plaque, shelfZ)
     state,
     paint,
     move,
+    get paging() {
+      return !!transition
+    },
+    turnCertificates(direction) {
+      if (direction) scrollPage(register, direction, certHeader, certFooter)
+      else register.draw()
+      invalidate()
+    },
     prepareMonitor,
     loadPreviews,
     screen,
@@ -1312,7 +1346,7 @@ function makeSurfaces(T, scene, invalidate, phoneCenter, colors, plaque, shelfZ)
       focus = id
       if (state.stop === 2 && !transition) screen().draw()
       if (state.stop === 5) contact.draw()
-      if (state.stop === 6) register.draw()
+      if (state.stop === 6 && !transition) register.draw()
       if (state.stop === 3) exp.draw()
       invalidate()
     },

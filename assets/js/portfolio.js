@@ -192,9 +192,20 @@ for (const event of ['pointerdown', 'pointerup', 'keydown', 'click'])
 // All routes render in the room. A second, linear document supports text-only reading.
 const names = ['Home', 'About', 'Projects', 'Experience', 'Skills', 'Contact', 'Certifications']
 const stops = ['hero', 'about', 'projects', 'experience', 'skills', 'contact', 'certifications']
-// Add credentials here. The framed display pages through pairs automatically.
+// Keep certificates in newest-first order for both views.
 const fullName = 'Pande Gede Suyoga Adi Gitayana'
+const certificatesPerPage = 4
 const certifications = [
+  {
+    title: 'Applied AI Foundations',
+    issuer: 'OpenAI Academy',
+    url: 'https://oaiacademy.credential.net/4390a057-db9d-4edc-81ad-7192c5dca133',
+  },
+  {
+    title: 'AI Foundations',
+    issuer: 'OpenAI Academy',
+    url: 'https://oaiacademy.credential.net/f5a2a9e7-758f-42fc-b796-ced1a702f6c0',
+  },
   {
     title: 'Frontend Developer (React)',
     issuer: 'HackerRank',
@@ -206,6 +217,7 @@ const certifications = [
     url: 'https://www.hackerrank.com/certificates/62a215af9a92',
   },
 ]
+const certificatePages = Math.ceil(certifications.length / certificatesPerPage)
 // Each skill has one spine on the 3D shelf.
 const skillGroups = [
   { label: 'Frontend & tooling', skills: ['React', 'JavaScript', 'Webpack'] },
@@ -311,7 +323,9 @@ function showText(forced = false) {
     '<h2>Certifications</h2><p>' +
     fullName +
     '</p>' +
-    certifications.map((c) => '<p>' + external(c.url, c.title) + ' · ' + c.issuer + '</p>').join('')
+    certifications
+      .map((c) => '<p>' + external(c.url, c.title) + '<br>' + c.issuer + '</p>')
+      .join('')
   plain.querySelectorAll('details').forEach((d) => (d.ontoggle = () => fillStudy(d)))
   plain.querySelectorAll('img').forEach((img) => (img.loading = 'lazy'))
   plain.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'))
